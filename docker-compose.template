@@ -1,0 +1,103 @@
+version: '3.8'
+
+services:
+  mariadb:
+    image: mariadb:${MARIADB_VERSION:-11.4}
+    container_name: ${CONTAINER_NAME:-erpnext_mariadb}
+    platform: linux/${PLATFORM:-arm64}
+    restart: unless-stopped
+    stop_grace_period: ${STOP_GRACE_PERIOD:-30s}
+    networks:
+      - erpnext_net
+    
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    
+    volumes:
+      - ${DATA_PATH:-/mnt/usb3/mariadb_data}:/var/lib/mysql
+      - ./config/my.cnf:/etc/mysql/conf.d/erpnext.cnf:ro
+      - ./logs/mysql:/var/log/mysql
+      - ./backups:/backups:rw
+      - ./init:/docker-entrypoint-initdb.d:ro
+    
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME:-_f8d4e1c4d8c7c3a3}
+      MARIADB_USER: ${DB_USER:-_f8d4e1c4d8c7c3a3}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_AUTO_UPGRADE: 1
+      MARIADB_INITDB_SKIP_TZINFO: 1
+      TZ: ${TIMEZONE:-Asia/Jakarta}
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+    
+    # Resource limits - set at runtime by generate.sh
+    mem_limit: ${MEMORY_LIMIT}
+    memswap_limit: ${MEMORY_LIMIT}
+    mem_reservation: ${MEMORY_RESERVATION}
+    cpus: ${CPU_LIMIT}
+    cpu_shares: ${CPU_SHARES:-1024}
+    
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized"]
+      interval: ${HEALTHCHECK_INTERVAL:-30s}
+      timeout: ${HEALTHCHECK_TIMEOUT:-10s}
+      retries: ${HEALTHCHECK_RETRIES:-3}
+      start_period: ${HEALTHCHECK_START_PERIOD:-90s}
+    
+    security_opt:
+      - no-new-privileges:true
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: ${LOG_MAX_SIZE:-10m}
+        max-file: ${LOG_MAX_FILES:-3}
+    
+    labels:
+      - "com.erpnext.service=database"
+      - "com.erpnext.environment=${ENVIRONMENT:-development}"
+      - "com.erpnext.device=${DEVICE_NAME}"
+
+  redis:
+    image: redis:${REDIS_VERSION:-7-alpine}
+    container_name: ${REDIS_CONTAINER_NAME:-erpnext_redis}
+    platform: linux/${PLATFORM:-arm64}
+    restart: unless-stopped
+    networks:
+      - erpnext_net
+    
+    command: >
+      redis-server
+      --maxmemory ${REDIS_MEMORY}
+      --maxmemory-policy allkeys-lru
+      --save 60 1000
+      --appendonly yes
+      --appendfsync everysec
+    
+    volumes:
+      - ${REDIS_DATA_PATH:-/mnt/usb3/redis_data}:/data
+    
+    mem_limit: ${REDIS_MEMORY_LIMIT}
+    cpus: ${REDIS_CPU_LIMIT}
+    
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+networks:
+  erpnext_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET:-172.29.0.0/16}
+    driver_opts:
+      com.docker.network.bridge.name: ${BRIDGE_NAME:-erpnext0}

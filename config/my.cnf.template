@@ -1,0 +1,139 @@
+[mysqld]
+# === DYNAMIC CONFIGURATION FROM ENV ===
+# Generated for: ${DEVICE_NAME}
+# Profile: ${DEVICE_PROFILE}
+# Generated at: ${GENERATED_AT}
+
+# === CHARACTER SET (CRITICAL - DO NOT CHANGE) ===
+character_set_server = utf8mb4
+collation_server = utf8mb4_unicode_ci
+character_set_client_handshake = FALSE
+skip_character_set_client_handshake
+init_connect = 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci'
+
+# === BASIC SETTINGS ===
+user = mysql
+port = 3306
+socket = /var/run/mysqld/mysqld.sock
+basedir = /usr
+datadir = /var/lib/mysql
+tmpdir = /tmp
+
+# === CONNECTION SETTINGS ===
+max_connections = ${MYSQL_MAX_CONNECTIONS}
+max_connect_errors = 1000
+max_allowed_packet = 256M
+connect_timeout = 30
+wait_timeout = 28800
+interactive_timeout = 28800
+
+# === NETWORK ===
+bind_address = 0.0.0.0
+skip_name_resolve = 1
+
+# === SQL MODE (ERPNEXT REQUIREMENT) ===
+sql_mode = "STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"
+
+# === MEMORY SETTINGS (DEVICE-SPECIFIC) ===
+innodb_buffer_pool_size = ${INNODB_BUFFER_POOL_SIZE}
+innodb_buffer_pool_instances = ${INNODB_BUFFER_POOL_INSTANCES}
+innodb_buffer_pool_chunk_size = ${INNODB_BUFFER_POOL_CHUNK_SIZE}
+
+# Per-thread buffers
+sort_buffer_size = ${SORT_BUFFER_SIZE}
+read_buffer_size = ${READ_BUFFER_SIZE}
+read_rnd_buffer_size = ${READ_RND_BUFFER_SIZE}
+join_buffer_size = ${JOIN_BUFFER_SIZE}
+thread_stack = 256K
+
+# Global buffers
+key_buffer_size = ${KEY_BUFFER_SIZE}
+tmp_table_size = ${TMP_TABLE_SIZE}
+max_heap_table_size = ${MAX_HEAP_TABLE_SIZE}
+table_open_cache = ${TABLE_OPEN_CACHE}
+table_definition_cache = ${TABLE_DEFINITION_CACHE}
+thread_cache_size = ${THREAD_CACHE_SIZE}
+
+# === INNODB SETTINGS ===
+innodb_file_per_table = 1
+innodb_flush_method = O_DIRECT
+innodb_flush_log_at_trx_commit = ${INNODB_FLUSH_LOG_TRXCOMMIT}
+
+# InnoDB Logs
+innodb_log_file_size = ${INNODB_LOG_FILE_SIZE}
+innodb_log_files_in_group = 2
+innodb_log_buffer_size = ${INNODB_LOG_BUFFER_SIZE}
+
+# InnoDB I/O
+innodb_read_io_threads = ${INNODB_READ_IO_THREADS}
+innodb_write_io_threads = ${INNODB_WRITE_IO_THREADS}
+innodb_io_capacity = ${INNODB_IO_CAPACITY}
+innodb_io_capacity_max = ${INNODB_IO_CAPACITY_MAX}
+innodb_flush_neighbors = 0
+innodb_use_native_aio = 1
+
+# InnoDB Performance
+innodb_buffer_pool_load_at_startup = 1
+innodb_buffer_pool_dump_at_shutdown = 1
+innodb_buffer_pool_dump_pct = 25
+innodb_adaptive_hash_index = 1
+innodb_change_buffering = all
+innodb_stats_on_metadata = 0
+
+# InnoDB Locking
+innodb_lock_wait_timeout = 50
+innodb_rollback_on_timeout = 1
+innodb_deadlock_detect = 1
+innodb_autoinc_lock_mode = 2
+
+# === QUERY CACHE ===
+query_cache_type = 0
+query_cache_size = 0
+
+# === LOGGING ===
+log_error = /var/log/mysql/error.log
+log_warnings = 2
+
+slow_query_log = 1
+slow_query_log_file = /var/log/mysql/slow.log
+long_query_time = ${SLOW_QUERY_TIME}
+log_queries_not_using_indexes = ${LOG_QUERIES_NOT_USING_INDEXES}
+min_examined_row_limit = 1000
+
+general_log = 0
+
+# === BINARY LOGS ===
+server_id = ${SERVER_ID}
+log_bin = /var/log/mysql/mysql-bin.log
+expire_logs_days = ${BINLOG_EXPIRE_DAYS}
+max_binlog_size = 100M
+binlog_format = ROW
+binlog_cache_size = 2M
+sync_binlog = ${SYNC_BINLOG}
+
+# === PERFORMANCE SCHEMA ===
+performance_schema = ${PERFORMANCE_SCHEMA}
+
+# === THREAD POOL ===
+thread_handling = pool-of-threads
+thread_pool_size = ${THREAD_POOL_SIZE}
+thread_pool_max_threads = 500
+thread_pool_stall_limit = 500
+
+# === TIMEZONE ===
+default_time_zone = '+07:00'
+
+# === ERPNEXT SPECIFIC ===
+log_bin_trust_function_creators = 1
+group_concat_max_len = 4096
+
+[mysql]
+default_character_set = utf8mb4
+
+[mysqldump]
+quick
+quote_names
+max_allowed_packet = 256M
+
+[client]
+default_character_set = utf8mb4

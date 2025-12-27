@@ -1,0 +1,19 @@
+# Generated files
+docker-compose.yml
+config/my.cnf
+init/*.sql
+
+# Environment
+.env
+
+# Runtime data
+logs/
+backups/
+*.log
+
+# Deployment info
+DEPLOYMENT-INFO.md
+
+# OS
+.DS_Store
+Thumbs.db
